@@ -1,0 +1,8 @@
+- ## Démarrer
+    - [Installation](installation.md)
+    - [Suivi des visites](tracking.md)
+- ## Intégrer
+    - [API serveur](server-api.md)
+- ## Exploiter
+    - [Exploitation](operations.md)
+    - [Confidentialité](privacy.md)
