@@ -2,6 +2,8 @@
 
 L'API Monitoring permet de piloter la surveillance depuis un script ou un outil externe : créer et modifier des moniteurs, les mettre en pause pendant un déploiement, lire leur disponibilité et leurs incidents, gérer les canaux d'alerte, les maintenances et les pages de statut.
 
+Le fonctionnement du module (états, tentatives, seuils d'alerte, pause et maintenance) est décrit dans la page [Monitoring](monitoring.md).
+
 ## Jeton d'accès
 
 Dans l'interface, ouvrez Monitoring, puis le bloc « Accès API » en bas de la liste des moniteurs, et cliquez sur « Générer un jeton ». Le jeton (`pmt_…`) n'est affiché qu'une fois : Pulsamet n'en garde qu'une empreinte. Rangez-le dans la configuration de votre outil, jamais dans du code envoyé au navigateur.

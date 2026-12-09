@@ -1,6 +1,7 @@
 - ## Démarrer
     - [Installation](installation.md)
     - [Suivi des visites](tracking.md)
+    - [Monitoring](monitoring.md)
 - ## Intégrer
     - [API serveur](server-api.md)
     - [API Monitoring](monitoring-api.md)
