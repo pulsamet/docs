@@ -85,6 +85,10 @@ La restauration utilise `RESTORE DATABASE pulsamet FROM Disk('backups', '...')`.
 
 ## Mises à jour
 
+Une fois par jour, Pulsamet demande à GitHub quelle est la dernière version publiée. Quand elle est plus récente que la vôtre, les administrateurs voient une pastille **Mise à jour** à côté du numéro de version, et la page **Nouveautés** affiche les notes de cette version avec les étapes ci-dessous. Rien n'est installé automatiquement.
+
+Cet appel part de votre serveur vers `api.github.com` et ne transmet que le numéro de version installé ; GitHub voit aussi l'adresse IP du serveur, comme pour tout appel. Pour le couper, par exemple sur un serveur sans accès à Internet, mettez `PULSAMET_UPDATE_CHECK=false` dans `.env`.
+
 1. Sauvegardez PostgreSQL et ClickHouse (bouton **Sauvegarder maintenant** de la page Sauvegardes). Il n'existe pas de retour arrière des migrations : en cas de problème après une migration, la seule voie est de restaurer la sauvegarde.
 2. Lisez les notes de version.
 3. Changez `PULSAMET_VERSION` dans `.env` pour la nouvelle version publiée (tags `x.y.z` et `x.y`, publiés avec chaque tag `v*`).
