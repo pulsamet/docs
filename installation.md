@@ -112,7 +112,7 @@ Le pays est déterminé à la réception de chaque événement, dans cet ordre :
 
 Pour utiliser une autre base au format `.mmdb`, par exemple MaxMind GeoLite2 Country ou City (un compte MaxMind est nécessaire), montez-la dans les conteneurs et indiquez son chemin dans `.env` :
 
-```
+```bash
 GEOIP_DATABASE=/geoip/GeoLite2-Country.mmdb
 ```
 
@@ -133,7 +133,7 @@ Pour désactiver la base locale, laissez la variable vide : `GEOIP_DATABASE=`. S
 
 Le SMTP sert à l'e-mail de réinitialisation de mot de passe. Dans `.env` :
 
-```
+```bash
 MAIL_MAILER=smtp
 MAIL_HOST=smtp.example.com
 MAIL_PORT=587
