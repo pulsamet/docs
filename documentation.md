@@ -3,6 +3,7 @@
     - [Suivi des visites](tracking.md)
 - ## Intégrer
     - [API serveur](server-api.md)
+    - [API Monitoring](monitoring-api.md)
 - ## Exploiter
     - [Exploitation](operations.md)
     - [Confidentialité](privacy.md)
