@@ -133,6 +133,22 @@ curl -X POST https://analytics.example.com/api/v1/monitors/$MONITOR_ID/pause \
 
 `status.pausedUntil` indique alors la date de reprise ; il vaut `null` pour une pause sans limite.
 
+Pour mettre en pause tous les moniteurs d'un site d'un coup, utilisez les adresses du site. La durée est obligatoire : une pause de site est toujours temporaire.
+
+```bash
+curl -X POST https://analytics.example.com/api/v1/sites/$SITE_ID/monitors/pause \
+  -H "Authorization: Bearer pmt_..." \
+  -H "Content-Type: application/json" \
+  -d '{"minutes": 15}'
+
+# ... déploiement ...
+
+curl -X POST https://analytics.example.com/api/v1/sites/$SITE_ID/monitors/resume \
+  -H "Authorization: Bearer pmt_..."
+```
+
+La réponse donne le nombre de moniteurs concernés (`paused` ou `resumed`). Seuls les moniteurs actifs sont mis en pause, et la reprise ne réveille que les pauses temporaires : un moniteur arrêté à la main, sans limite, reste arrêté.
+
 Pour couvrir plusieurs moniteurs ou un créneau qui revient chaque semaine, préférez une [maintenance](#maintenances) : les vérifications continuent, mais aucune alerte ne part et la disponibilité n'est pas pénalisée.
 
 ## Signaler une tâche planifiée
@@ -174,14 +190,17 @@ Un moniteur qui vient d'être créé ou repris attend une période complète, pl
 | Champ | Rôle |
 |---|---|
 | `name` | Nom du canal (obligatoire). |
-| `type` | `email`, `discord`, `telegram`, `slack` ou `webhook`. |
+| `type` | `email`, `discord`, `telegram`, `slack`, `teams`, `ntfy`, `gotify`, `pushover` ou `webhook`. |
 | `recipients` | Pour `email` : jusqu'à 20 adresses, séparées par des virgules. |
-| `webhook_url` | Pour `discord`, `slack` et `webhook` : l'adresse HTTPS qui reçoit les alertes. |
-| `bot_token`, `chat_id` | Pour `telegram`. |
+| `webhook_url` | Pour `discord`, `slack`, `teams` et `webhook` : l'adresse HTTPS qui reçoit les alertes. Pour `ntfy` : l'adresse complète du sujet, par exemple `https://ntfy.sh/mon-sujet`. Pour `gotify` : l'adresse du serveur. |
+| `bot_token` | Pour `telegram` : le jeton du bot. Pour `gotify` et `pushover` : le jeton d'application. Pour `ntfy` : le jeton d'accès, seulement si le sujet est protégé. |
+| `chat_id` | Pour `telegram` : l'identifiant du chat. Pour `pushover` : la clé d'utilisateur ou de groupe. |
 | `enabled` | Active le canal. |
 | `is_default` | Coche le canal par défaut sur les nouveaux moniteurs. |
-| `weekly_digest` | Pour `email` : envoie le résumé hebdomadaire, chaque lundi. Absent, la valeur actuelle est conservée. |
+| `weekly_digest` | Pour `email` et `discord` : envoie le résumé hebdomadaire, chaque lundi. Absent, la valeur actuelle est conservée. |
 | `regenerate_secret` | Pour `webhook` : génère un nouveau secret de signature. |
+
+Sur Discord, chaque alerte arrive sous forme d'encart coloré (rouge pour une panne, vert pour un rétablissement, orange pour une lenteur), avec la cause, la cible et les heures affichées dans le fuseau de chaque lecteur. Une panne part en priorité haute sur `ntfy`, `gotify` et `pushover`.
 
 Pour un canal `webhook`, la réponse à la création contient `signing_secret` : le secret qui signe chaque envoi. Il n'est renvoyé qu'à la création et lors d'un `regenerate_secret`.
 
