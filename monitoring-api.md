@@ -36,7 +36,7 @@ Réponses communes :
 | `GET` | `/api/v1/monitors/{id}` | État et configuration d'un moniteur. |
 | `PUT` ou `PATCH` | `/api/v1/monitors/{id}` | Remplace la configuration. Envoyez tous les champs, comme à la création. |
 | `DELETE` | `/api/v1/monitors/{id}` | Supprime le moniteur et son historique. Réponse `204`. |
-| `POST` | `/api/v1/monitors/{id}/pause` | Met le moniteur en pause, sans limite de durée. |
+| `POST` | `/api/v1/monitors/{id}/pause` | Met le moniteur en pause, sans limite de durée ou pour `minutes` minutes. |
 | `POST` | `/api/v1/monitors/{id}/resume` | Reprend les vérifications. |
 | `POST` | `/api/v1/monitors/{id}/test` | Lance une vérification manuelle. Réponse `202`. Le résultat apparaît dans les vérifications, sans changer l'état du moniteur. |
 
@@ -121,6 +121,17 @@ curl -X POST https://analytics.example.com/api/v1/monitors/$MONITOR_ID/pause \
 curl -X POST https://analytics.example.com/api/v1/monitors/$MONITOR_ID/resume \
   -H "Authorization: Bearer pmt_..."
 ```
+
+Pour reprendre tout seul après un délai, envoyez `minutes` (de 1 à 10080, soit une semaine). Le moniteur reprend même si le script de déploiement échoue avant l'appel à `resume` :
+
+```bash
+curl -X POST https://analytics.example.com/api/v1/monitors/$MONITOR_ID/pause \
+  -H "Authorization: Bearer pmt_..." \
+  -H "Content-Type: application/json" \
+  -d '{"minutes": 15}'
+```
+
+`status.pausedUntil` indique alors la date de reprise ; il vaut `null` pour une pause sans limite.
 
 Pour couvrir plusieurs moniteurs ou un créneau qui revient chaque semaine, préférez une [maintenance](#maintenances) : les vérifications continuent, mais aucune alerte ne part et la disponibilité n'est pas pénalisée.
 
