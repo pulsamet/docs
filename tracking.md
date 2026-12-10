@@ -10,6 +10,8 @@ Dans l'interface, ouvrez les réglages du site pour copier son snippet :
 
 Placez-le dans le `<head>` de chaque page. Le script est servi par votre instance en `/pulsamet.js`. Il n'utilise ni cookie ni stockage local pour identifier les visiteurs. Par défaut, il envoie une vue de page au chargement.
 
+En haut des réglages du site, une liste de contrôle vérifie la configuration : le script reçoit-il des visites depuis 7 jours, un moniteur surveille-t-il la disponibilité, le certificat et le nom de domaine sont-ils surveillés, les alertes partent-elles quelque part, et Cloudflare est-il connecté quand le site passe par lui. Chaque point manquant mène à l'action qui le règle. La liste des sites indique combien de points sont faits.
+
 ## Attributs
 
 | Attribut | Rôle | Défaut |

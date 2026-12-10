@@ -9,7 +9,10 @@ Elle est facultative. Un site non connecté ne fait aucun appel à Cloudflare.
 - **Une page Cloudflare** dans le menu du site : requêtes, données servies, taux de cache, codes HTTP, pays et événements de sécurité, sur la période choisie.
 - **Le contexte d'une panne** : sur la page d'impact d'un incident, ce que Cloudflare a vu pendant la panne (erreurs 5xx, erreurs 52x, blocages).
 - **Un historique plus long** : Cloudflare garde ces statistiques au moins 31 jours. Pulsamet les conserve aussi longtemps que les visites (voir [Rétention](operations.md#rétention)).
-- **Une alerte** si le token cesse de fonctionner.
+- **Le temps de réponse réel** : sur la page d'un moniteur, le temps de réponse de votre serveur pour les vrais visiteurs (médiane), à côté de celui de la sonde.
+- **Les pannes et maintenances** sur les graphiques Cloudflare, et les pics d'erreurs Cloudflare sur la courbe des visites.
+- **La couverture du script** sur la vue d'ensemble : la part des visites Cloudflare que le script Pulsamet a aussi vues.
+- **Deux alertes croisées** (voir [Alertes croisées](#alertes-croisées)) et une alerte si le token cesse de fonctionner.
 
 ## Créer le token
 
@@ -60,6 +63,7 @@ Les domaines acceptés qui ne font pas partie de la zone (`localhost`, une prép
 | Cache | Requêtes par statut de cache (hit, miss, dynamic...). Le taux de cache est calculé sur les requêtes qui ont atteint le cache : les blocages, les défis (statut « none ») et les statuts inconnus sont exclus. |
 | Codes HTTP | Par classe (2xx à 5xx), avec le détail des erreurs 520 à 527. |
 | Pays | Requêtes par pays, par heure. |
+| Temps de réponse de l'origine | Médiane et 95e centile du temps de réponse de votre serveur, par tranche de 5 minutes, sur les seules requêtes qui l'ont atteint (hors cache). Sur plusieurs tranches, Pulsamet fait une moyenne pondérée par le nombre de requêtes : c'est une approximation. |
 | Sécurité | Événements de sécurité par action (block, challenge, log...). L'indicateur « Événements bloqués » ne compte que l'action block. Un événement n'est pas une requête unique. |
 
 Ce qui dépend de votre forfait Cloudflare est indiqué au test de connexion. Une statistique indisponible n'est pas affichée, et une période sans donnée apparaît comme un trou, jamais comme un zéro.
@@ -94,7 +98,19 @@ Un compte Cloudflare peut faire 300 requêtes d'analytique par 5 minutes. Chaque
 
 Pulsamet ne révoque pas le token chez Cloudflare : après une déconnexion, supprimez-le dans la liste des tokens de Cloudflare.
 
+## Alertes croisées
+
+Avec Cloudflare connecté, Pulsamet compare ce que voient Cloudflare, le script et vos moniteurs. Deux alertes en découlent. Elles partent sur les canaux des moniteurs du site, une fois à l'ouverture et une fois au retour à la normale :
+
+- **Script de suivi cassé** : sur les 2 dernières heures, Cloudflare compte des visites (au moins 50), mais le script Pulsamet en reçoit moins d'un quart de sa proportion habituelle (calculée sur les 7 jours précédents). Cause fréquente : le script a disparu des pages après une mise en production, ou une règle de sécurité (CSP) le bloque. L'alerte se referme quand la proportion revient à la moitié de l'habitude. Elle n'est pas évaluée pendant une panne ou une maintenance d'un moniteur du site, ni tant que l'historique est trop court.
+- **Erreurs vues par les visiteurs** : sur les 15 dernières minutes, Cloudflare a renvoyé au moins 20 erreurs 5xx, soit au moins 5 % des requêtes et trois fois plus que d'habitude. L'alerte indique le code 52x dominant et sa cause probable, et précise si vos moniteurs ont vu la panne. Un moniteur ne teste qu'une adresse à intervalle régulier : cette alerte couvre toutes les pages, pour les vrais visiteurs. Elle se referme quand les erreurs passent sous 1 %.
+
+Les alertes de panne des moniteurs sont aussi enrichies : le nombre de visiteurs actifs au moment de la panne, puis au retour les visites perdues estimées et les erreurs que Cloudflare a renvoyées pendant l'incident.
+
 ## Moniteurs derrière Cloudflare
+
+Quand un moniteur HTTP reçoit une réponse servie par Cloudflare, la liste de contrôle du site le signale : une page servie depuis le cache peut masquer une panne de votre serveur. Si votre site n'est pas encore connecté, elle propose de le faire.
+
 
 Une règle de pare-feu ou le mode « Under Attack » de Cloudflare peut bloquer les vérifications de Pulsamet et faire croire à une panne (codes 403 ou 503 renvoyés par Cloudflare). Si un moniteur tombe alors que le site répond dans votre navigateur, autorisez l'adresse IP de votre serveur Pulsamet dans Cloudflare (Security > WAF > Tools > IP Access Rules, action « Allow »).
 

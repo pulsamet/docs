@@ -111,7 +111,13 @@ Si l'envoi échoue, Pulsamet fait jusqu'à 6 essais, de plus en plus espacés (d
 
 ### Résumé hebdomadaire
 
-Les canaux e-mail et Discord proposent la case « Recevoir le résumé hebdomadaire ». Chaque lundi à 8 h (heure du serveur), le canal reçoit le bilan de la semaine écoulée : disponibilité, temps de réponse moyen et pannes de chaque moniteur actif, ainsi que les certificats et noms de domaine à renouveler dans les 30 jours. La case est décochée par défaut.
+Les canaux e-mail et Discord proposent la case « Recevoir le résumé hebdomadaire ». Chaque lundi à 8 h (heure du serveur), le canal reçoit le rapport de la semaine écoulée, site par site :
+
+- **Visites** : total, évolution par rapport à la semaine précédente, pages les plus vues et première source ;
+- **Disponibilité** : disponibilité, temps de réponse moyen et pannes de chaque moniteur actif, et les visites perdues estimées pendant les pannes ;
+- **Cloudflare**, si le site est connecté : requêtes, visites, taux de cache, événements bloqués et erreurs 5xx.
+
+Les moniteurs sans site sont regroupés à part, et le rapport se termine par les certificats et noms de domaine à renouveler dans les 30 jours. La case est décochée par défaut.
 
 ## Pause et maintenance
 
@@ -148,7 +154,9 @@ Elle affiche l'état global, la disponibilité de chaque service sur 90 jours, l
 
 Quand un moniteur est rattaché à un site, chaque incident de sa fiche mène à une estimation des « Visites potentiellement perdues ». Pulsamet compare les visites reçues pendant la panne à celles des mêmes heures sur les quatre semaines précédentes, hors pannes et maintenances. C'est un ordre de grandeur, et l'estimation peut être indisponible, par exemple quand l'historique est trop court.
 
-Dans les statistiques du site, un bandeau signale une panne en cours.
+Dans les statistiques du site, un bandeau signale une panne en cours, et la courbe des visites montre les pannes et les maintenances.
+
+L'alerte de panne indique combien de visiteurs étaient actifs sur le site, et l'alerte de retour donne les visites perdues estimées. Avec [Cloudflare](cloudflare.md) connecté, elle donne aussi les erreurs renvoyées aux visiteurs pendant la panne, et la page du moniteur affiche le temps de réponse réel de votre serveur.
 
 ## Qui peut faire quoi
 
