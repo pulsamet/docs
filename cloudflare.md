@@ -15,16 +15,15 @@ Elle est facultative. Un site non connecté ne fait aucun appel à Cloudflare.
 
 Pulsamet a besoin d'un token d'API Cloudflare en lecture seule. N'utilisez jamais votre Global API Key.
 
-1. Ouvrez [la page des tokens d'API](https://dash.cloudflare.com/profile/api-tokens) de Cloudflare, puis « Create Token ».
-2. Choisissez « Custom token ».
-3. Donnez-lui un nom, par exemple « Pulsamet ».
-4. Dans « Permissions », ajoutez :
-   - `Zone` / `Analytics` / `Read` ;
-   - `Zone` / `Zone` / `Read`, qui permet à Pulsamet de retrouver la zone de votre site.
-
-   Si le test de connexion refuse le token, ajoutez `Account` / `Account Analytics` / `Read`.
-5. Dans « Zone Resources », choisissez « Specific zone » et la zone de votre site.
-6. Créez le token et copiez-le : Cloudflare ne l'affiche qu'une fois.
+1. Ouvrez [la page des tokens d'API](https://dash.cloudflare.com/profile/api-tokens) de Cloudflare, puis cliquez sur « Créer un jeton » (Create Token).
+2. Donnez-lui un nom, par exemple « Pulsamet ».
+3. Dans « Politiques », choisissez « Commencer de zéro », puis « Commencer avec une politique de zone ».
+4. Remplacez « Toutes les zones » par « Zone spécifique » et choisissez la zone de votre site.
+5. Cherchez et cochez « Lu » (Read) sur ces deux permissions, et rien d'autre :
+   - `Zone`, qui permet à Pulsamet de retrouver la zone de votre site ;
+   - `Analytique` (Analytics), qui donne accès aux statistiques.
+6. Cliquez sur « Continuer vers le résumé », vérifiez qu'il indique `Zone: Lu` et `Analytique: Lu`, puis « Créer un jeton ».
+7. Copiez le token : Cloudflare ne l'affiche qu'une fois.
 
 Pulsamet n'envoie que des requêtes de lecture. Cloudflare ne permet pas à Pulsamet de vérifier qu'un token n'a aucun droit d'écriture : contrôlez vous-même ses permissions dans la liste des tokens.
 
@@ -56,6 +55,7 @@ Les domaines acceptés qui ne font pas partie de la zone (`localhost`, une prép
 | Statistique | Détail |
 |---|---|
 | Requêtes | Toutes les requêtes servies par Cloudflare pour vos domaines, ressources et robots compris. Ce ne sont pas des visites. |
+| Visites | Visites comptées par Cloudflare (page vue arrivant d'un autre site ou d'un accès direct), filtrées sur les domaines du site uniquement, comme les requêtes. Cloudflare ne fournit les visiteurs uniques que pour la zone entière, tous les sous-domaines mélangés : Pulsamet ne les affiche donc pas. L'écart avec les visites Pulsamet vient des visiteurs que le script ne voit pas et des robots non reconnus. Absentes si le forfait Cloudflare n'expose pas ce champ. |
 | Données servies | Octets envoyés aux visiteurs. |
 | Cache | Requêtes par statut de cache (hit, miss, dynamic...). Le taux de cache est calculé sur les requêtes qui ont atteint le cache : les blocages, les défis (statut « none ») et les statuts inconnus sont exclus. |
 | Codes HTTP | Par classe (2xx à 5xx), avec le détail des erreurs 520 à 527. |
