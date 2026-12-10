@@ -57,7 +57,7 @@ Les domaines acceptés qui ne font pas partie de la zone (`localhost`, une prép
 |---|---|
 | Requêtes | Toutes les requêtes servies par Cloudflare pour vos domaines, ressources et robots compris. Ce ne sont pas des visites. |
 | Données servies | Octets envoyés aux visiteurs. |
-| Cache | Requêtes par statut de cache (hit, miss, dynamic...). Le taux de cache est calculé sur les requêtes dont le statut est connu. |
+| Cache | Requêtes par statut de cache (hit, miss, dynamic...). Le taux de cache est calculé sur les requêtes qui ont atteint le cache : les blocages, les défis (statut « none ») et les statuts inconnus sont exclus. |
 | Codes HTTP | Par classe (2xx à 5xx), avec le détail des erreurs 520 à 527. |
 | Pays | Requêtes par pays, par heure. |
 | Sécurité | Événements de sécurité par action (block, challenge, log...). L'indicateur « Événements bloqués » ne compte que l'action block. Un événement n'est pas une requête unique. |
