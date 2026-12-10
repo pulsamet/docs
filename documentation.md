@@ -5,6 +5,7 @@
 - ## Intégrer
     - [API serveur](server-api.md)
     - [API Monitoring](monitoring-api.md)
+    - [Cloudflare](cloudflare.md)
 - ## Exploiter
     - [Exploitation](operations.md)
     - [Confidentialité](privacy.md)

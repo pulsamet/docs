@@ -1,0 +1,103 @@
+# Cloudflare
+
+Si votre site passe par Cloudflare, Pulsamet peut importer ses statistiques réseau, cache et sécurité et les afficher à côté de vos visites et de vos moniteurs. L'intégration lit seulement : elle ne modifie jamais votre configuration Cloudflare.
+
+Elle est facultative. Un site non connecté ne fait aucun appel à Cloudflare.
+
+## Ce que vous obtenez
+
+- **Une page Cloudflare** dans le menu du site : requêtes, données servies, taux de cache, codes HTTP, pays et événements de sécurité, sur la période choisie.
+- **Le contexte d'une panne** : sur la page d'impact d'un incident, ce que Cloudflare a vu pendant la panne (erreurs 5xx, erreurs 52x, blocages).
+- **Un historique plus long** : Cloudflare garde ces statistiques au moins 31 jours. Pulsamet les conserve aussi longtemps que les visites (voir [Rétention](operations.md#rétention)).
+- **Une alerte** si le token cesse de fonctionner.
+
+## Créer le token
+
+Pulsamet a besoin d'un token d'API Cloudflare en lecture seule. N'utilisez jamais votre Global API Key.
+
+1. Ouvrez [la page des tokens d'API](https://dash.cloudflare.com/profile/api-tokens) de Cloudflare, puis « Create Token ».
+2. Choisissez « Custom token ».
+3. Donnez-lui un nom, par exemple « Pulsamet ».
+4. Dans « Permissions », ajoutez :
+   - `Zone` / `Analytics` / `Read` ;
+   - `Zone` / `Zone` / `Read`, qui permet à Pulsamet de retrouver la zone de votre site.
+
+   Si le test de connexion refuse le token, ajoutez `Account` / `Account Analytics` / `Read`.
+5. Dans « Zone Resources », choisissez « Specific zone » et la zone de votre site.
+6. Créez le token et copiez-le : Cloudflare ne l'affiche qu'une fois.
+
+Pulsamet n'envoie que des requêtes de lecture. Cloudflare ne permet pas à Pulsamet de vérifier qu'un token n'a aucun droit d'écriture : contrôlez vous-même ses permissions dans la liste des tokens.
+
+## Connecter un site
+
+Ouvrez les paramètres du site, section « Cloudflare ». Il faut être administrateur ou gestionnaire du site.
+
+1. Collez le token. Pulsamet retrouve la zone à partir du domaine du site ; s'il n'y arrive pas, il vous demande le Zone ID (visible sur la page d'accueil de la zone dans Cloudflare).
+2. Cliquez sur « Tester la connexion ». Pulsamet affiche la zone, les domaines qui seront suivis et les statistiques disponibles avec votre forfait. Rien n'est enregistré à cette étape.
+3. Si un sous-domaine de la zone a son propre site dans Pulsamet et que vos domaines l'incluent (par exemple avec `*.exemple.fr`), le test le signale : indiquez-le dans « Hostnames à exclure ».
+4. Cliquez sur « Connecter ». Les dernières 24 heures sont importées tout de suite, puis l'historique est rattrapé jusqu'à 30 jours en arrière-plan.
+
+Votre token est chiffré et n'est jamais réaffiché : seuls ses 4 derniers caractères le sont, pour le reconnaître.
+
+## Sous-domaines
+
+Une zone Cloudflare couvre un domaine et tous ses sous-domaines. Pulsamet ne garde que le trafic des domaines du site, avec les mêmes règles que le suivi des visites :
+
+| Domaine du site | Trafic importé |
+|---|---|
+| `blog.exemple.fr` | `blog.exemple.fr` et `www.blog.exemple.fr` |
+| `exemple.fr` | `exemple.fr` et `www.exemple.fr`, sans les autres sous-domaines |
+| `*.exemple.fr` (domaine accepté) | `exemple.fr` et tous ses sous-domaines |
+
+Les domaines acceptés qui ne font pas partie de la zone (`localhost`, une préproduction hébergée ailleurs) sont ignorés pour Cloudflare. Si vous ajoutez un domaine au site, il est pris en compte aux importations suivantes, sans modifier les données déjà importées.
+
+## Ce qui est importé
+
+| Statistique | Détail |
+|---|---|
+| Requêtes | Toutes les requêtes servies par Cloudflare pour vos domaines, ressources et robots compris. Ce ne sont pas des visites. |
+| Données servies | Octets envoyés aux visiteurs. |
+| Cache | Requêtes par statut de cache (hit, miss, dynamic...). Le taux de cache est calculé sur les requêtes dont le statut est connu. |
+| Codes HTTP | Par classe (2xx à 5xx), avec le détail des erreurs 520 à 527. |
+| Pays | Requêtes par pays, par heure. |
+| Sécurité | Événements de sécurité par action (block, challenge, log...). L'indicateur « Événements bloqués » ne compte que l'action block. Un événement n'est pas une requête unique. |
+
+Ce qui dépend de votre forfait Cloudflare est indiqué au test de connexion. Une statistique indisponible n'est pas affichée, et une période sans donnée apparaît comme un trou, jamais comme un zéro.
+
+Les erreurs 52x signifient que Cloudflare n'a pas réussi à joindre votre serveur : 521 (serveur injoignable), 522 (délai de connexion dépassé), 524 (réponse trop lente), etc.
+
+### Estimations
+
+En cas de fort trafic, Cloudflare calcule ces statistiques à partir d'un échantillon. Les valeurs restent fiables mais sont des estimations : la page le signale.
+
+### Fraîcheur
+
+Pulsamet interroge Cloudflare toutes les 5 minutes et relit les 15 dernières minutes à chaque fois, car Cloudflare complète ses chiffres avec un peu de retard. Les données ont donc quelques minutes de décalage : ce n'est pas du temps réel.
+
+Un compte Cloudflare peut faire 300 requêtes d'analytique par 5 minutes. Chaque site connecté en consomme 3 ou 4 par synchronisation : au-delà d'environ 75 sites sur le même compte, les importations ralentissent d'elles-mêmes.
+
+## États
+
+| État | Sens |
+|---|---|
+| Synchronisation | Premier import en cours. |
+| Actif | Les données sont à jour. |
+| En retard | Aucune importation réussie depuis 30 minutes. La dernière erreur est affichée. Pulsamet réessaie seul. |
+| À reconnecter | Cloudflare refuse le token : révoqué, expiré ou sans la bonne permission. Les importations s'arrêtent et une alerte part sur les canaux des moniteurs du site. Remplacez le token. |
+
+## Remplacer le token ou déconnecter
+
+- **Remplacer le token** : collez le nouveau token, Pulsamet le teste avant de l'enregistrer. L'historique est conservé.
+- **Synchroniser maintenant** : lance une importation sans attendre la suivante.
+- **Déconnecter** : efface le token et arrête les importations. Les données déjà importées restent visibles.
+- **Supprimer les données importées** : efface tout l'historique Cloudflare du site, après confirmation.
+
+Pulsamet ne révoque pas le token chez Cloudflare : après une déconnexion, supprimez-le dans la liste des tokens de Cloudflare.
+
+## Moniteurs derrière Cloudflare
+
+Une règle de pare-feu ou le mode « Under Attack » de Cloudflare peut bloquer les vérifications de Pulsamet et faire croire à une panne (codes 403 ou 503 renvoyés par Cloudflare). Si un moniteur tombe alors que le site répond dans votre navigateur, autorisez l'adresse IP de votre serveur Pulsamet dans Cloudflare (Security > WAF > Tools > IP Access Rules, action « Allow »).
+
+## Confidentialité
+
+Pulsamet n'importe que des totaux par tranche de 5 minutes ou d'une heure. Aucune adresse IP, aucun chemin de page ni aucun user-agent n'est importé ni conservé, même quand Cloudflare doit les lire pour compter les événements de sécurité. Voir [Confidentialité](privacy.md).

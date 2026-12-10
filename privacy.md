@@ -39,11 +39,16 @@ Conséquences :
 - Événements : conservés dans ClickHouse pendant `PULSAMET_RETENTION_DAYS` jours (90 par défaut), supprimés ensuite par une tâche quotidienne. `0` désactive la suppression.
 - Tampon d'événements dans PostgreSQL : les lignes transférées sont supprimées après 24 heures. Les lignes en attente restent tant que ClickHouse est indisponible.
 - États de visite : supprimés après 2 jours d'inactivité. Sels quotidiens : seuls ceux d'aujourd'hui et de la veille sont conservés au maximum.
+- Statistiques importées de Cloudflare : mêmes durée et tâche que les événements.
 - Sauvegardes : elles contiennent les données jusqu'à leur suppression par vos soins. Appliquez-leur la même durée de conservation que celle que vous annoncez.
 
 ## Suppression d'un site
 
-Supprimer un site dans l'interface supprime le site, puis lance une tâche en file (traitée par le worker du conteneur `app`) qui supprime ses événements dans ClickHouse. Les sauvegardes déjà réalisées ne sont pas modifiées.
+Supprimer un site dans l'interface supprime le site, puis lance une tâche en file (traitée par le worker du conteneur `app`) qui supprime ses événements et ses statistiques Cloudflare dans ClickHouse. Les sauvegardes déjà réalisées ne sont pas modifiées.
+
+## Intégration Cloudflare
+
+Un site connecté à Cloudflare importe des totaux par tranche de 5 minutes ou d'une heure : requêtes, octets, statuts de cache, codes HTTP, pays et actions de sécurité. Aucune adresse IP, aucun chemin de page et aucun user-agent n'est importé ni conservé. Le token Cloudflare est chiffré avec `APP_KEY`. Voir [Cloudflare](cloudflare.md).
 
 ## Reverse proxy et logs
 

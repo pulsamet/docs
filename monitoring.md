@@ -178,4 +178,6 @@ Variables du fichier `.env`, à appliquer avec `docker compose up -d` :
 
 Par défaut, un moniteur refuse toute cible non publique (réseau privé, `localhost`, métadonnées cloud), pour qu'un compte ne puisse pas sonder votre réseau interne. Les webhooks et les serveurs ntfy, Gotify et Teams suivent la même règle. Pour surveiller un service interne, autorisez son réseau avec `PULSAMET_MONITOR_ALLOWED_NETWORKS`.
 
+Si votre site passe par Cloudflare, une règle de pare-feu peut bloquer les vérifications et créer de fausses pannes : voir [Moniteurs derrière Cloudflare](cloudflare.md#moniteurs-derrière-cloudflare).
+
 Les moniteurs Ping ont besoin du réglage `net.ipv4.ping_group_range`, déjà présent dans le `compose.yaml` fourni. Sans lui, un moniteur Ping reste à l'état « Inconnu ».

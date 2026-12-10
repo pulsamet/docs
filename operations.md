@@ -157,6 +157,8 @@ docker compose exec app pulsamet events:purge
 
 Avec `0`, la commande indique que la rétention est illimitée et ne supprime rien.
 
+Les statistiques importées de [Cloudflare](cloudflare.md) suivent la même durée de conservation et sont purgées avec les événements.
+
 Le serveur web transfère les événements vers ClickHouse chaque seconde, et une dernière fois à son arrêt. Tâches planifiées (planificateur du conteneur `app`) : nettoyage horaire du tampon (lignes transférées de plus de 24 heures, états de visite de plus de 2 jours, sels périmés), purge quotidienne selon la rétention.
 
 ## Arrêt propre
