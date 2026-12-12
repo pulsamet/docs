@@ -103,6 +103,7 @@ Les passages de robots sont exclus des statistiques et listés à part dans l'on
 
 - Corps d'une requête : 8 192 octets au maximum pour un événement (réponse `413` au-delà), 16 Kio pour la requête.
 - Débit : 600 requêtes par minute et par IP sur le point de collecte `POST /api/v1/p`. L'ancienne adresse `POST /api/v1/collect` reste acceptée et partage la même limite.
-- URL de page : 2 048 caractères au maximum. Seul le chemin de l'URL est stocké (1 024 caractères au maximum) : le fragment et les paramètres de requête sont écartés, à l'exception des paramètres `utm_*` qui sont extraits dans leurs propres champs.
+- URL de page : 2 048 caractères au maximum. Le chemin est stocké (1 024 caractères au maximum), ainsi que les paramètres de requête (512 caractères au maximum). Les paramètres sensibles sont masqués et les identifiants de clic publicitaire supprimés, voir la page [Confidentialité](privacy.md). Les paramètres `utm_*` sont extraits dans leurs propres champs et le fragment est écarté.
+- Les statistiques par page regroupent toutes les variantes d'un même chemin : `/listes` et `/listes?scope=mine` comptent pour `/listes`. Le détail par adresse est dans le tableau « Pages avec paramètres » de l'onglet Pages, et chaque parcours de session montre l'adresse complète.
 - Le script tente un renvoi après un échec réseau, une seule fois, au bout d'une seconde.
 - Un événement est identifié par un UUID : un renvoi du même événement est dédoublonné.

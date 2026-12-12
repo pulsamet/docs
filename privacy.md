@@ -7,7 +7,10 @@ Ce document décrit ce que Pulsamet collecte et stocke. Il ne constitue pas un a
 Pour chaque événement (vue de page ou événement personnalisé) :
 
 - Identifiant du site, identifiant de l'événement (UUID aléatoire), heure de réception.
-- Domaine et chemin de la page (sans paramètres de requête ni fragment).
+- Domaine, chemin et paramètres de la page (par exemple `/listes?scope=mine`), sans le fragment. Les paramètres sont filtrés avant tout enregistrement :
+  - les identifiants de clic publicitaire (`gclid`, `fbclid`, `msclkid`...) sont supprimés ;
+  - la valeur est remplacée par `***` quand le nom du paramètre est sensible (`token`, `password`, `email`, `code`, `key`, `session`...) ou quand la valeur ressemble à une adresse e-mail ou à un jeton, ou dépasse 100 caractères ;
+  - le reste est conservé tel quel, y compris le texte d'une recherche (`?q=...`). Ce filtre ne reconnaît pas toutes les données personnelles : évitez d'en placer dans les adresses de vos pages.
 - Domaine du référent (pas l'URL complète) et paramètres `utm_source`, `utm_medium`, `utm_campaign`, `utm_term`, `utm_content`.
 - Type d'appareil (déduit de la largeur d'écran ou du user-agent), navigateur et sa version majeure (par exemple « Chrome 131 »), système d'exploitation, langue du navigateur.
 - Pays, déterminé par l'en-tête d'un CDN de confiance ou par la base de géolocalisation locale (DB-IP intégrée par défaut). Ni la région ni la ville ne sont conservées.
@@ -32,7 +35,7 @@ Conséquences :
 - Un même visiteur dont l'IP ou le navigateur change en cours de journée est compté plusieurs fois.
 - Il n'y a aucun suivi d'un jour à l'autre : le lendemain, le même visiteur reçoit une clé différente. Les visiteurs uniques sur plusieurs jours sont la somme des visiteurs uniques de chaque jour, pas un compte de personnes distinctes.
 - Une visite est regroupée par clé visiteur : plus de 30 minutes sans événement, ou une nouvelle clé, ouvre une nouvelle visite. Une arrivée par un autre référent ou une autre campagne UTM en ouvre une aussi.
-- La page Sessions montre le parcours de chaque visite (pages et événements dans l'ordre) et les autres visites portant la même clé ce jour-là. Comme la clé change chaque jour, ce regroupement s'arrête à la journée : aucun historique d'un visiteur ne peut être reconstitué d'un jour à l'autre. Un parcours ne contient que ce qui est listé plus haut (chemins, événements, propriétés) ; veillez à ne pas envoyer de données personnelles dans les propriétés d'événements.
+- La page Sessions montre le parcours de chaque visite (pages et événements dans l'ordre) et les autres visites portant la même clé ce jour-là. Comme la clé change chaque jour, ce regroupement s'arrête à la journée : aucun historique d'un visiteur ne peut être reconstitué d'un jour à l'autre. Un parcours ne contient que ce qui est listé plus haut (chemins, paramètres filtrés, événements, propriétés) ; veillez à ne pas envoyer de données personnelles dans les propriétés d'événements.
 
 ## Conservation
 
