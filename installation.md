@@ -4,12 +4,12 @@ Pulsamet se déploie avec Docker Compose, en trois conteneurs : l'application (`
 
 ## Prérequis
 
-- Une machine Linux avec Docker et le plugin Docker Compose.
+- Une machine Linux avec Docker 25 ou plus récent et le plugin Docker Compose.
 - Un nom de domaine pointant vers la machine (par exemple `analytics.example.com`).
 - Un reverse proxy qui termine le HTTPS (Caddy ou nginx, voir plus bas).
 - Facultatif : un serveur SMTP.
 
-Pulsamet repose sur Laravel for Rust 0.2, encore en beta : lisez la section « Limites connues » de la page [Exploitation](operations.md#limites-connues) avant de l'utiliser en production.
+Pulsamet repose sur Laravel for Rust 0.5, encore en beta : lisez la section « Limites connues » de la page [Exploitation](operations.md#limites-connues) avant de l'utiliser en production.
 
 ## 1. Récupérer les fichiers
 
